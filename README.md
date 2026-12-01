@@ -2,6 +2,7 @@
 
 ![GitHub License](https://img.shields.io/github/license/zoxy-io/hparse?color=orange)
 ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/zoxy-io/hparse/test-x86_64-linux.yml?label=x86_64-linux)
+![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/zoxy-io/hparse/test-aarch64-linux.yml?label=aarch64-linux)
 ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/zoxy-io/hparse/test-x86_64-windows.yml?label=x86_64-windows)
 ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/zoxy-io/hparse/test-macos.yml?label=macos)
 

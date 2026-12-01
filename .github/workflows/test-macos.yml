@@ -4,10 +4,27 @@ on: [push, pull_request]
 
 jobs:
   build:
+    # Each target on its own pinned image, not both on `macos-latest`. From
+    # 2026-11-13, `macos-latest` resolved to `macos-26-arm64`, and 8 of 10 job
+    # attempts there sat in the queue for 15-23 minutes and were cancelled with
+    # "The job was not acquired by Runner of type hosted even after multiple
+    # attempts". No step ran, and each of the two that did get a runner passed.
+    #
+    # x86_64 gets its own Intel pool: it no longer queues behind arm64
+    # capacity, and it runs natively instead of under Rosetta on an Apple
+    # Silicon host. `macos-15-intel` is the last Intel image GitHub publishes,
+    # retiring Fall 2027; when it goes, this target can only be cross-run under
+    # Rosetta again. arm64 is pinned to `macos-15` on the bet that the image
+    # `macos-latest` does not point at is less contended. That part is a hedge,
+    # not a guarantee: AArch64 coverage that cannot be starved by macOS capacity
+    # is test-aarch64-linux.yml.
     strategy:
       matrix:
-        os: [macos-latest]
-        target: [aarch64-macos, x86_64-macos]
+        include:
+          - os: macos-15
+            target: aarch64-macos
+          - os: macos-15-intel
+            target: x86_64-macos
     runs-on: ${{ matrix.os }}
     name: Test ${{ matrix.os }}, ${{ matrix.target }}
     steps:

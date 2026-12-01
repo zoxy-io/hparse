@@ -1,0 +1,38 @@
+name: test-aarch64-linux
+
+on: [push, pull_request]
+
+# Before this file, the only CI job on AArch64 was test-macos's arm64 leg, and
+# that leg spent November 2026 failing to get a runner at all. AArch64 is not
+# just another target here: `firstRejected` takes an arch-specific branch on it
+# (`shrn` instead of a bitcast lane mask), so the NEON tier of every vector scan
+# went unexercised whenever macOS capacity ran out. Linux arm64 runners are a
+# separate pool, and this job runs every gate the x86_64 Linux job does.
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04-arm]
+        target: [aarch64-linux-gnu, aarch64-linux-musl]
+    runs-on: ${{ matrix.os }}
+    name: Test ${{ matrix.os }}, ${{ matrix.target }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+
+      # `--test-timeout 5m`: see test-x86_64-linux.yml. It is the cold-cache
+      # watchdog, not a slow test.
+      - name: Run Tests
+        run: zig build test -Dtarget=${{ matrix.target }} --test-timeout 5m
+
+      - name: Fuzz corpus
+        run: zig build fuzz -Dtarget=${{ matrix.target }} --test-timeout 5m
+
+      - name: Run tests (scalar tier)
+        run: zig build test -Dtarget=${{ matrix.target }} -Duse-vectors=false --test-timeout 5m
